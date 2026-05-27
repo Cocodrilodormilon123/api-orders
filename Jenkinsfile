@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    // Agregamos esto por si tu Jenkins necesita saber dónde está Maven
+    tools {
+        maven 'MAVEN_HOME'
+    }
+
     environment {
         PROJECT_KEY = 'api-orders'
         DOCKER_IMAGE = 'api-orders:latest'
@@ -16,7 +21,6 @@ pipeline {
 
         stage('🏗️ Build y Test') {
             steps {
-                // Si tu Jenkins está en Windows puro y te da error, cambia 'sh' por 'bat'
                 sh 'mvn clean install'
             }
         }
@@ -24,7 +28,8 @@ pipeline {
         stage('📊 Análisis SonarQube') {
             steps {
                 withSonarQubeEnv('sonarqube') { 
-                    sh 'mvn sonar:sonar -Dsonar.projectKey=${PROJECT_KEY}'
+                    // ¡AQUÍ ESTABA EL DETALLE! Cambiado a comillas dobles
+                    sh "mvn sonar:sonar -Dsonar.projectKey=${PROJECT_KEY}"
                 }
             }
         }
